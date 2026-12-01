@@ -28,7 +28,7 @@ export default function ProductDetailView({ productId = 'p4' }) {
   const related = PRODUCTS.filter((item) => item.id !== product.id).slice(0, 4);
 
   const handleBuyNow = async () => {
-    await addToCart(product.id, selectedSize, qty);
+    if (!(await addToCart(product.id, selectedSize, qty))) return;
     router.push('/cart');
   };
 

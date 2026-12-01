@@ -9,9 +9,8 @@ function NavbarInner() {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { cartCount, wishlistIds, showToast } = useAtelier();
+  const { cartCount, wishlistIds, user, signOut, openLogin } = useAtelier();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
   const [searchValue, setSearchValue] = useState(searchParams.get('q') || '');
 
   const currentCat = searchParams.get('cat');
@@ -116,13 +115,31 @@ function NavbarInner() {
               )}
             </Link>
 
-            <button
-              type="button"
-              onClick={() => setLoginOpen(true)}
-              className="hidden sm:inline-flex items-center justify-center font-label-interactive text-label-interactive px-4 py-2 border border-outline-variant/70 rounded-xl text-on-surface hover:border-primary hover:text-primary transition-colors"
-            >
-              Đăng nhập
-            </button>
+            {user ? (
+              <div className="hidden sm:flex items-center gap-2">
+                <span
+                  className="max-w-[150px] truncate text-body-sm font-body-sm text-on-surface-variant"
+                  title={user.to}
+                >
+                  {user.to}
+                </span>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="inline-flex items-center justify-center font-label-interactive text-label-interactive px-4 py-2 border border-outline-variant/70 rounded-xl text-on-surface hover:border-primary hover:text-primary transition-colors"
+                >
+                  Đăng xuất
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={openLogin}
+                className="hidden sm:inline-flex items-center justify-center font-label-interactive text-label-interactive px-4 py-2 border border-outline-variant/70 rounded-xl text-on-surface hover:border-primary hover:text-primary transition-colors"
+              >
+                Đăng nhập
+              </button>
+            )}
 
             <button
               type="button"
@@ -204,79 +221,17 @@ function NavbarInner() {
                 className="text-primary font-label-interactive text-label-interactive"
                 onClick={() => {
                   setMobileOpen(false);
-                  setLoginOpen(true);
+                  if (user) signOut();
+                  else openLogin();
                 }}
               >
-                Đăng nhập tài khoản
+                {user ? 'Đăng xuất tài khoản' : 'Đăng nhập tài khoản'}
               </button>
             </div>
           </div>
         )}
       </header>
 
-      {loginOpen && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-          onClick={() => setLoginOpen(false)}
-        >
-          <div
-            className="bg-surface-container-lowest max-w-md w-full rounded-2xl p-6 md:p-8 border border-outline-variant/60 shadow-2xl space-y-5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <span className="font-label-caps text-label-caps uppercase text-primary tracking-widest">
-                  Thành viên Atelier
-                </span>
-                <h3 className="font-headline-sm text-headline-sm text-on-surface mt-1">
-                  Đăng nhập tài khoản
-                </h3>
-              </div>
-              <button
-                type="button"
-                aria-label="Đóng"
-                className="p-1.5 rounded-lg text-outline hover:text-on-surface"
-                onClick={() => setLoginOpen(false)}
-              >
-                <span className="material-symbols-outlined">close</span>
-              </button>
-            </div>
-            <form
-              className="space-y-4"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setLoginOpen(false);
-                showToast('Chào mừng bạn quay lại Matcha Atelier!');
-              }}
-            >
-              <div>
-                <label className="block text-label-interactive text-on-surface mb-1">Email</label>
-                <input
-                  required
-                  type="email"
-                  placeholder="tenban@matcha-atelier.vn"
-                  className="w-full h-11 px-4 rounded-xl bg-surface-container-low border border-outline-variant text-body-md focus:border-primary focus:ring-0"
-                />
-              </div>
-              <div>
-                <label className="block text-label-interactive text-on-surface mb-1">Mật khẩu</label>
-                <input
-                  required
-                  type="password"
-                  placeholder="••••••••"
-                  className="w-full h-11 px-4 rounded-xl bg-surface-container-low border border-outline-variant text-body-md focus:border-primary focus:ring-0"
-                />
-              </div>
-              <button
-                type="submit"
-                className="w-full py-3 bg-primary hover:bg-tertiary text-on-primary rounded-xl font-label-interactive text-label-interactive transition-colors"
-              >
-                Đăng nhập
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
     </>
   );
 }

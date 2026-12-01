@@ -1,4 +1,5 @@
 import { AtelierProvider } from '@/context/AtelierContext';
+import LoginModal from '@/components/LoginModal';
 import './globals.css';
 
 export const metadata = {
@@ -23,7 +24,10 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className="bg-background text-on-surface font-body-md text-body-md antialiased selection:bg-secondary-container selection:text-on-secondary-fixed min-h-screen flex flex-col">
-        <AtelierProvider>{children}</AtelierProvider>
+        <AtelierProvider>
+          <LoginModal />
+          {children}
+        </AtelierProvider>
       </body>
     </html>
   );

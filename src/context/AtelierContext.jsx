@@ -13,6 +13,8 @@ export function AtelierProvider({ children }) {
   const [subscribers, setSubscribers] = useState([]);
   const [isReady, setIsReady] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const [user, setUser] = useState(null);
+  const [loginOpen, setLoginOpen] = useState(false);
 
   const showToast = useCallback((message) => {
     setToastMessage(message);
@@ -23,6 +25,34 @@ export function AtelierProvider({ children }) {
     const timer = setTimeout(() => setToastMessage(''), 2600);
     return () => clearTimeout(timer);
   }, [toastMessage]);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('atelier-user');
+      if (saved) setUser(JSON.parse(saved));
+    } catch {
+      // ignore unreadable session
+    }
+  }, []);
+
+  const signIn = useCallback((account) => {
+    setUser(account);
+    setLoginOpen(false);
+    try {
+      window.localStorage.setItem('atelier-user', JSON.stringify(account));
+    } catch {
+      // storage may be blocked, session stays in memory
+    }
+  }, []);
+
+  const signOut = useCallback(() => {
+    setUser(null);
+    try {
+      window.localStorage.removeItem('atelier-user');
+    } catch {
+      // nothing to clear
+    }
+  }, []);
 
   const refreshAll = useCallback(async () => {
     const [cart, wishlist, orderList, subscriberList] = await Promise.all([
@@ -68,13 +98,19 @@ export function AtelierProvider({ children }) {
 
   const addToCart = useCallback(
     async (id, size = 'Freesize', qty = 1) => {
+      if (!user) {
+        setLoginOpen(true);
+        showToast('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng');
+        return false;
+      }
       const key = `${id}:${size}`;
       const current = await getOne('cart', key);
       await save('cart', { key, id, size, qty: (current?.qty || 0) + qty });
       await refreshAll();
       showToast(`Đã thêm ${productOf(id).name} vào giỏ hàng`);
+      return true;
     },
-    [refreshAll, showToast]
+    [refreshAll, showToast, user]
   );
 
   const updateCartQty = useCallback(
@@ -152,6 +188,12 @@ export function AtelierProvider({ children }) {
       orders,
       subscribers,
       isReady,
+      user,
+      loginOpen,
+      signIn,
+      signOut,
+      openLogin: () => setLoginOpen(true),
+      closeLogin: () => setLoginOpen(false),
       addToCart,
       updateCartQty,
       removeFromCart,
@@ -174,6 +216,10 @@ export function AtelierProvider({ children }) {
       placeOrder,
       addSubscriber,
       showToast,
+      user,
+      loginOpen,
+      signIn,
+      signOut,
     ]
   );
 

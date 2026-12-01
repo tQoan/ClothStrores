@@ -1,7 +1,12 @@
 {
   "name": "matchashops",
   "compatibility_date": "2026-12-02",
+  "main": "worker.js",
   "assets": {
-    "directory": "./out"
+    "directory": "./out",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "EMAIL_FROM": "Matcha Atelier <onboarding@resend.dev>"
   }
 }
